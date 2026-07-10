@@ -1,0 +1,124 @@
+---
+import Header from '../components/Header';
+import PondRipple from '../components/PondRipple.astro';
+import Layout from '../layouts/Layout.astro';
+
+const services = [
+  {
+    id: 'integrate',
+    number: '01',
+    title: 'Integrate',
+    eyebrow: 'Connect the signal',
+    copy: 'Bring the tools you already trust into one governed operating layer. Clean inputs, explicit ownership, and context that survives every handoff.',
+    detail: 'APIs / AI MODELS / CRM / DATA'
+  },
+  {
+    id: 'automate',
+    number: '02',
+    title: 'Automate',
+    eyebrow: 'Remember the next move',
+    copy: 'Turn repeated decisions into maintained workflows that route work, surface exceptions, and keep your team moving without hiding the logic.',
+    detail: 'ROUTING / ALERTS / APPROVALS'
+  },
+  {
+    id: 'measure',
+    number: '03',
+    title: 'Measure',
+    eyebrow: 'Prove the outcome',
+    copy: 'Name the KPI before the build. Every system ships with a clear baseline, observable state, and the evidence required to improve it.',
+    detail: 'BASELINES / DASHBOARDS / ROI'
+  }
+];
+---
+
+<Layout>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-landscape" aria-hidden="true"></div>
+      <PondRipple />
+      <div class="hero-clouds" aria-hidden="true">
+        <div class="cloud-band cloud-band--far"><div class="cloud-track"><i></i><i></i></div></div>
+        <div class="cloud-band cloud-band--mid"><div class="cloud-track"><i></i><i></i></div></div>
+        <div class="cloud-band cloud-band--near"><div class="cloud-track"><i></i><i></i></div></div>
+      </div>
+      <div class="hero-texture" aria-hidden="true"></div>
+      <div class="scan-line" aria-hidden="true"></div>
+      <Header client:load />
+
+      <div class="hero-copy">
+        <p class="hero-index">WS // SYSTEMS CORE <span>ONLINE</span></p>
+        <h1 id="hero-title"><span>Systems that</span><span>remember, so you</span><span>can create.</span></h1>
+        <p class="hero-subtitle">AI infrastructure for ambitious builders.</p>
+        <a class="outline-cta" href="#contact">
+          <span>Start with one measurable workflow</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="coordinates" aria-label="Halifax, Nova Scotia coordinates">
+        <i aria-hidden="true"></i>
+        <span>Coord: 44.6488° N, 63.5752° W</span>
+      </div>
+    </section>
+
+    <section class="manifesto" aria-labelledby="manifesto-title">
+      <div class="section-code">01 — THE SIGNAL</div>
+      <div class="manifesto-copy" data-reveal>
+        <p class="eyebrow">Useful intelligence should feel calm.</p>
+        <h2 id="manifesto-title">Less software to manage.<br /><em>More capacity to create.</em></h2>
+      </div>
+      <div class="manifesto-note" data-reveal>
+        <span>WILDE SYSTEMS / HALIFAX</span>
+        <p>We design AI infrastructure around the way your operation actually moves—not around a demo.</p>
+      </div>
+    </section>
+
+    <section class="systems" aria-labelledby="systems-title">
+      <header class="systems-heading" data-reveal>
+        <div class="section-code">02 — SYSTEMS</div>
+        <h2 id="systems-title">One loop.<br />Three disciplines.</h2>
+      </header>
+      <div class="systems-grid">
+        {services.map((service) => (
+          <article id={service.id} data-reveal>
+            <div class="system-topline"><span>{service.number}</span><i></i><small>{service.detail}</small></div>
+            <p class="system-eyebrow">{service.eyebrow}</p>
+            <h3>{service.title}</h3>
+            <p>{service.copy}</p>
+            <a href="#contact">Explore the workflow <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="proof" aria-labelledby="proof-title">
+      <div class="proof-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="section-code">03 — FIELD PROOF</div>
+      <div class="proof-grid">
+        <header data-reveal>
+          <p class="eyebrow">Built for operations, not theatre.</p>
+          <h2 id="proof-title">The logic stays visible.</h2>
+        </header>
+        <blockquote data-reveal>
+          <p>“Shae built out our workflow automation and reporting layer at Wadden Electric—giving us faster reporting, daily exception alerts, and one view across the operation.”</p>
+          <footer><strong>Jonathan Wadden</strong><span>Wadden Electric</span></footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-grid" aria-hidden="true"></div>
+      <div class="section-code">04 — START HERE</div>
+      <div class="contact-copy" data-reveal>
+        <p class="eyebrow">One bottleneck. One KPI. One next move.</p>
+        <h2 id="contact-title">Build a system<br />that remembers.</h2>
+        <p>In 15 minutes, identify one workflow bottleneck, the KPI it touches, and whether it is worth repairing.</p>
+        <div class="contact-actions">
+          <a class="outline-cta light" href="https://calendly.com/wildesystems" target="_blank" rel="noreferrer"><span>Book a discovery call</span><span class="arrow" aria-hidden="true">→</span></a>
+          <a class="email" href="mailto:shae@wildesystems.com">shae@wildesystems.com</a>
+        </div>
+      </div>
+      <footer class="site-footer"><span>Wilde Systems © {new Date().getFullYear()}</span><span>Halifax, Nova Scotia</span><span>Systems that remember, so you can create.</span></footer>
+    </section>
+  </main>
+</Layout>

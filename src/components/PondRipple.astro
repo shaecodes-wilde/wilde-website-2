@@ -1,0 +1,152 @@
+<svg
+  class="pond-ripple"
+  data-pond-ripple
+  viewBox="0 0 1672 941"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <defs>
+    <path
+      id="pond-shoreline"
+      d="M588 756 C645 748 751 747 830 750 C877 751 924 757 957 765 C974 769 980 775 968 780 C934 791 849 792 766 789 C686 788 618 783 591 775 C579 771 578 763 588 756 Z"
+    />
+    <clipPath id="pond-ripple-clip" clipPathUnits="userSpaceOnUse">
+      <use href="#pond-shoreline" />
+    </clipPath>
+  </defs>
+
+  <g class="pond-ripple__waves" data-ripple-waves clip-path="url(#pond-ripple-clip)"></g>
+  <use class="pond-ripple__target" data-ripple-target href="#pond-shoreline" />
+</svg>
+
+<script>
+  const ARTWORK_WIDTH = 1672;
+  const ARTWORK_HEIGHT = 941;
+  const MAX_RIPPLES = 6;
+
+  const initialisePond = (pond: SVGSVGElement) => {
+    const hero = pond.closest<HTMLElement>('.hero');
+    const waves = pond.querySelector<SVGGElement>('[data-ripple-waves]');
+    const target = pond.querySelector<SVGUseElement>('[data-ripple-target]');
+    if (!hero || !waves || !target) return;
+
+    const alignToArtwork = () => {
+      const heroWidth = hero.clientWidth;
+      const heroHeight = hero.clientHeight;
+      const scale = Math.max(heroWidth / ARTWORK_WIDTH, heroHeight / ARTWORK_HEIGHT);
+      const width = ARTWORK_WIDTH * scale;
+      const height = ARTWORK_HEIGHT * scale;
+      const horizontalPosition = matchMedia('(max-width: 600px)').matches ? 0.52 : 0.5;
+
+      pond.style.width = `${width}px`;
+      pond.style.height = `${height}px`;
+      pond.style.left = `${(heroWidth - width) * horizontalPosition}px`;
+      pond.style.top = `${(heroHeight - height) * 0.5}px`;
+    };
+
+    const removeOldestRipple = () => {
+      const groups = waves.querySelectorAll('[data-ripple-group]');
+      if (groups.length >= MAX_RIPPLES) groups[0]?.remove();
+    };
+
+    const addRipple = (event: MouseEvent) => {
+      const matrix = pond.getScreenCTM();
+      if (!matrix) return;
+
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      removeOldestRipple();
+
+      const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      group.dataset.rippleGroup = '';
+
+      if (reducedMotion) {
+        const glint = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        glint.setAttribute('cx', `${point.x}`);
+        glint.setAttribute('cy', `${point.y}`);
+        glint.setAttribute('rx', '18');
+        glint.setAttribute('ry', '3');
+        glint.classList.add('pond-ripple__glint');
+        group.append(glint);
+      } else {
+        for (let index = 0; index < 3; index += 1) {
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          ring.setAttribute('cx', `${point.x}`);
+          ring.setAttribute('cy', `${point.y}`);
+          ring.setAttribute('rx', '12');
+          ring.setAttribute('ry', '2');
+          ring.style.setProperty('--ripple-delay', `${index * 300}ms`);
+          ring.classList.add('pond-ripple__ring');
+          group.append(ring);
+        }
+      }
+
+      waves.append(group);
+      window.setTimeout(() => group.remove(), reducedMotion ? 320 : 3900);
+    };
+
+    target.addEventListener('click', addRipple);
+    const resizeObserver = new ResizeObserver(alignToArtwork);
+    resizeObserver.observe(hero);
+    alignToArtwork();
+  };
+
+  document.querySelectorAll<SVGSVGElement>('[data-pond-ripple]').forEach(initialisePond);
+</script>
+
+<style is:global>
+  .pond-ripple {
+    position: absolute;
+    z-index: 2;
+    overflow: visible;
+    pointer-events: none;
+    animation: landscape-arrive 1.8s cubic-bezier(.18,.77,.2,1) both;
+  }
+
+  .pond-ripple__target {
+    fill: transparent;
+    cursor: pointer;
+    pointer-events: all;
+  }
+
+  .pond-ripple__ring {
+    fill: none;
+    stroke: rgba(225, 255, 246, .9);
+    stroke-width: 2.05;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pond-wave 3.1s var(--ripple-delay) cubic-bezier(.24,.5,.32,1) both;
+  }
+
+  .pond-ripple__ring:nth-child(2) { stroke: rgba(125, 240, 195, .78); }
+  .pond-ripple__ring:nth-child(3) { stroke: rgba(255, 255, 255, .62); }
+
+  .pond-ripple__glint {
+    fill: rgba(235, 255, 249, .64);
+    opacity: 0;
+    animation: pond-glint .28s ease-out both;
+  }
+
+  @keyframes pond-wave {
+    0% { opacity: 0; transform: scale(.35); }
+    14% { opacity: .94; }
+    72% { opacity: .48; }
+    100% { opacity: 0; transform: scale(36); }
+  }
+
+  @keyframes pond-glint {
+    0%, 100% { opacity: 0; }
+    40% { opacity: .72; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pond-ripple { animation: none; }
+  }
+
+  @media (hover: none) {
+    .pond-ripple__target { cursor: default; }
+  }
+</style>

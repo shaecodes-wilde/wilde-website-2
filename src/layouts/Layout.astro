@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Wilde Systems — AI Infrastructure for Ambitious Builders',
+  description = 'Wilde Systems designs measurable AI integrations and operational automations for ambitious builders.'
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#6fe0b1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script is:inline>
+      const reveal = () => {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.16 });
+        document.querySelectorAll('[data-reveal]').forEach((node) => observer.observe(node));
+      };
+
+      const manageHeroMotion = () => {
+        const clouds = document.querySelector('.hero-clouds');
+        const hero = clouds?.closest('.hero');
+        if (!clouds || !hero || !('IntersectionObserver' in window)) return;
+
+        let heroVisible = true;
+        const syncMotion = () => {
+          clouds.classList.toggle('is-paused', document.hidden || !heroVisible);
+        };
+        const motionObserver = new IntersectionObserver(([entry]) => {
+          heroVisible = entry.isIntersecting;
+          syncMotion();
+        }, { threshold: 0.01 });
+
+        motionObserver.observe(hero);
+        document.addEventListener('visibilitychange', syncMotion);
+      };
+
+      reveal();
+      manageHeroMotion();
+    </script>
+  </body>
+</html>
